@@ -123,8 +123,6 @@ curl -X POST http://localhost:8080/api/ai/analyze -H "Content-Type: application/
 
 项目原型阶段在 Arena AI 中完成，模型为 Gemini-3.8-flash-high，用对话方式确定页面结构、视觉风格和数据表设计，并生成初版前后端代码；后续的功能修复、漏洞处理和数据库补充在 Trae 中完成，依据工作区中的问题清单逐条定位修改。前端技术栈为 Vue 3、Pinia、Vue Router、Tailwind CSS、FontAwesome、DiceBear 和 ECharts，后端为 Spring Boot 加 MyBatis-Plus，数据库为 MySQL，AI 能力通过火山方舟接入。代码托管在 GitHub，前端经 GitHub Pages 发布，后端部署在魔搭社区，数据库部署在 Aiven。
 
-更完整的迭代过程参考我上传的AI交互记录。
-
 已知不足与后续计划
 
 密码目前是明文比较，没有引入 BCrypt，接口也没有接入 JWT 或 Spring Security，这是课程作业阶段的取舍，真实产品中必须补上。AI 调用缺少超时重试和缓存，外部服务不稳定时体验会受影响。移动端适配只做了基础适配，窄屏下的布局和触控还可以继续优化。分类删除没有检查是否被任务引用，后续需要加约束或迁移策略。计划中的改进包括引入 Spring Security 与 BCrypt、增加全局异常处理与参数校验、为 AI 调用加重试与降级文案、支持学习报告导出、以及用 Docker Compose 一键启动前后端与数据库。
