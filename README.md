@@ -18,13 +18,16 @@ AI 诊断：每日首次进入网站自动生成一次学习诊断并标注生�
 AI 规划：以提示图卡片代替硬编码的预设对话，点击后弹窗演示气泡逐个弹出，确认后可直接开始对话；输入限制 200 字并实时计数；对话记录落库，切换页面和刷新页面都不会丢失；左侧栏“AI 目标规划师”下方可展开历史记录，点击可定位到对应消息。
 
 技术栈
+
 层	选型
 前端	Vue 3（<script setup>）、Pinia、Vue Router、Tailwind CSS、ECharts、FontAwesome、DiceBear
 后端	Spring Boot、MyBatis-Plus、Lombok
 数据库	MySQL 8
 AI	火山方舟（豆包大模型 Doubao-Seed-2.1-lite，通过推理接入点调用）
 部署	前端 GitHub Pages，后端魔搭社区，数据库 Aiven
+
 目录结构
+
 以下为前端仓库的主要结构，组件按“布局 / 仪表盘模块 / 页面”三层拆分，改哪个模块就找对应文件：
 
 前端代码的入口是 src/main.js 和 src/App.vue，App.vue 负责整体布局框架。全局样式放在 src/assets/styles/main.css 中，包含 AI 极光渐变、渐变边框和呼吸灯动画等自定义效果。核心状态统一由 src/stores/studyStore.js 管理，用户信息、打卡任务、统计数据、计时状态、AI 诊断报告、聊天记录和自定义分类都收在这里，页面组件只负责渲染。
@@ -38,7 +41,9 @@ AI	火山方舟（豆包大模型 Doubao-Seed-2.1-lite，通过推理接入点�
 后端代码按 Controller、Service、Mapper、Entity 四层组织。Controller 层位于 controller 目录，包括负责注册登录的 AuthController、负责开始结束打卡与进行中会话的 CheckinController、负责仪表盘聚合数据的 DashboardController、负责 AI 诊断与规划对话的 AiController、负责打卡项目增删改查的 TaskController、负责资料密码手机号修改的 UserController 以及负责自定义分类的 CategoryController。Service 层主要是 AiAnalysisService（每日诊断生成、报告组装与异常时长规则）和 DoubaoAiService（火山方舟调用封装）。Mapper 层是 MyBatis-Plus 的 Mapper 接口，Entity 层包括 SysUser、StudyTask、CheckinRecord、AiAnalysisReport、CheckinSession、StudyCategory 和 AiChatMessage 七个实体。数据库连接与豆包接入配置写在 src/main/resources/application.yml 中，密钥通过环境变量注入。
 
 本地运行
+
 1. 准备数据库
+
 在 MySQL 中创建库 ai_study_dashboard，然后按顺序执行仓库中的建表与迁移脚本（脚本位于后端仓库的 SQL 目录，或在项目根目录的 SQL 文件夹中，以实际文件名为准）：
 
 sql
@@ -57,6 +62,7 @@ ALTER TABLE study_category MODIFY COLUMN `name` varchar(50) NOT NULL COMMENT '�
 脚本大多做了幂等处理（CREATE TABLE IF NOT EXISTS、information_schema 判断后再 ALTER），重复执行不会报错，但 DROP INDEX 在索引已不存在时会报错，可忽略。
 
 2. 启动后端
+
 修改后端 src/main/resources/application.yml 中的数据库连接与模型配置：
 
 yaml
@@ -78,6 +84,7 @@ mvn spring-boot:run
 默认端口为 8080。若前端请求地址不同，请同步修改前端 store 中的 API_BASE。
 
 3. 启动前端
+
 bash
 cd study-dashboard-web
 npm install
@@ -85,11 +92,13 @@ npm run serve
 启动后访问控制台提示的地址（通常是 http://localhost:8081）。开发阶段若遇到跨域，可在后端加 @CrossOrigin 或配置全局 CORS，也可以在 vue.config.js 中配置代理。
 
 AI 接入说明
+
 项目中的 AI 能力全部由后端调用，前端不接触 API Key。接入火山方舟的步骤是：在方舟控制台创建推理接入点，拿到形如 ep- 开头的接入点 ID，连同 API Key 一起写进后端配置。model 字段建议填写接入点 ID 而不是裸模型名，新版方舟对裸模型名的兼容性不稳定，容易出现模型找不到的错误。
 
 AI 诊断的 Prompt 要求模型严格输出结构化 JSON（评分、亮点、问题、建议四部分），并写入了“实际时长达到目标两倍即为异常”的规则，避免模型把忘记停止计时产生的超长时长当成优点表扬。AI 规划对话则要求模型返回回复内容和推荐任务列表，后端解析后落库，前端可回放。
 
 部署说明
+
 前端：推送到 GitHub 后，在仓库 Settings → Pages 中选择分支和目录发布即可。注意 Vue Router 若使用 history 模式，GitHub Pages 刷新子路由会 404，需要配置 404 回退或改用 hash 模式。
 
 后端：使用魔搭社区拉取 GitHub 仓库代码进行部署，数据库地址、账号密码、方舟 API Key 和接入点 ID 全部通过平台的环境变量注入，不写进代码和配置文件。仓库是公开的，密钥随代码提交等于泄露。
@@ -97,6 +106,7 @@ AI 诊断的 Prompt 要求模型严格输出结构化 JSON（评分、亮点、�
 数据库：使用 Aiven 托管的 MySQL 实例，创建后把连接串、端口、用户名、密码填入后端的环境变量。云上数据库通常要求白名单，需要把后端部署环境的出口 IP 加进去。
 
 常见问题排查
+
 AI 功能没有反应：先看浏览器 Network 里 /api/ai/analyze 或 /api/ai/chat 的返回体，有 msg 就看 msg；再看后端控制台日志，正常情况下会打印 AI诊断报告生成成功 或 对话已落库，失败时会打印具体错误；也可以直接用 curl 打接口绕开前端：
 
 bash
@@ -110,9 +120,11 @@ curl -X POST http://localhost:8080/api/ai/analyze -H "Content-Type: application/
 图表刷新后空白：ECharts 需要在容器尺寸就绪后初始化，并在数据更新后调用 resize()。如果自行改动过组件，注意保留 nextTick 初始化和数据更新后的重绘逻辑。
 
 制作说明与 AI 协作
+
 项目原型阶段在 Arena AI 中完成，模型为 Gemini-3.8-flash-high，用对话方式确定页面结构、视觉风格和数据表设计，并生成初版前后端代码；后续的功能修复、漏洞处理和数据库补充在 Trae 中完成，依据工作区中的问题清单逐条定位修改。前端技术栈为 Vue 3、Pinia、Vue Router、Tailwind CSS、FontAwesome、DiceBear 和 ECharts，后端为 Spring Boot 加 MyBatis-Plus，数据库为 MySQL，AI 能力通过火山方舟接入。代码托管在 GitHub，前端经 GitHub Pages 发布，后端部署在魔搭社区，数据库部署在 Aiven。
 
-更完整的迭代过程（每轮发现的问题、给 AI 的提示词、AI 的输出、我的判断与取舍）整理在课程实验报告的补充材料中，仓库内也保留了问题清单文档供参考。
+更完整的迭代过程参考我上传的AI交互记录。
 
 已知不足与后续计划
+
 密码目前是明文比较，没有引入 BCrypt，接口也没有接入 JWT 或 Spring Security，这是课程作业阶段的取舍，真实产品中必须补上。AI 调用缺少超时重试和缓存，外部服务不稳定时体验会受影响。移动端适配只做了基础适配，窄屏下的布局和触控还可以继续优化。分类删除没有检查是否被任务引用，后续需要加约束或迁移策略。计划中的改进包括引入 Spring Security 与 BCrypt、增加全局异常处理与参数校验、为 AI 调用加重试与降级文案、支持学习报告导出、以及用 Docker Compose 一键启动前后端与数据库。
