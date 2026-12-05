@@ -27,54 +27,15 @@ AI	火山方舟（豆包大模型 Doubao-Seed-2.1-lite，通过推理接入点�
 目录结构
 以下为前端仓库的主要结构，组件按“布局 / 仪表盘模块 / 页面”三层拆分，改哪个模块就找对应文件：
 
-├── study-dashboard-web/                 # 前端仓库
-│   ├── src/
-│   │   ├── main.js                      # 入口文件
-│   │   ├── App.vue                      # 根组件（整体布局框架）
-│   │   ├── assets/
-│   │   │   └── styles/
-│   │   │       └── main.css             # 全局样式：AI 极光渐变、渐变边框、呼吸灯动画
-│   │   ├── stores/
-│   │   │   └── studyStore.js            # 核心状态：用户/任务/统计/计时/AI报告/聊天记录/分类
-│   │   ├── components/
-│   │   │   ├── layout/
-│   │   │   │   ├── SidebarNav.vue       # 左侧导航 + 对话历史
-│   │   │   │   ├── HeaderBar.vue        # 顶部栏 + 实时学习指示器
-│   │   │   │   └── UserSettingsModal.vue# 个人设置弹窗（头像/昵称/密码/手机号）
-│   │   │   └── dashboard/
-│   │   │       ├── StatCards.vue        # 顶部四个统计卡片
-│   │   │       ├── CheckinTimerCard.vue # 今日计时打卡列表（固定高度、内部滚动）
-│   │   │       ├── AiDiagnosisCard.vue  # AI 诊断卡片（打字机 + 更新时间）
-│   │   │       ├── TrendChartCard.vue   # 周趋势图（折线/柱状、周次、单位、今日高亮）
-│   │   │       └── SubjectPieCard.vue   # 科目占比饼图（占学习时长/占全周 168h）
-│   │   └── views/
-│   │       ├── LoginView.vue            # 登录 / 注册（密码小眼睛、手机号校验）
-│   │       ├── DashboardView.vue        # 数据仪表盘（组装上述五张卡片）
-│   │       ├── TaskManagerView.vue      # 打卡项目管理（增删改查、分类、时长校验）
-│   │       └── AiCoachView.vue          # AI 目标规划师（提示图弹窗、200 字限制、对话）
-│   └── README.md
-│
-└── study-dashboard-api/                 # 后端仓库
-    ├── src/main/java/com/study/dashboard/
-    │   ├── controller/
-    │   │   ├── AuthController.java      # 注册 / 登录
-    │   │   ├── CheckinController.java   # 开始 / 结束打卡、进行中会话
-    │   │   ├── DashboardController.java # 仪表盘聚合数据（含今日 AI 报告）
-    │   │   ├── AiController.java        # AI 诊断、AI 规划对话与历史
-    │   │   ├── TaskController.java      # 打卡项目增删改查
-    │   │   ├── UserController.java      # 资料 / 密码 / 手机号修改
-    │   │   └── CategoryController.java  # 自定义分类
-    │   ├── service/
-    │   │   ├── AiAnalysisService.java   # 每日诊断生成、报告组装、异常时长规则
-    │   │   └── DoubaoAiService.java     # 火山方舟 API 调用封装
-    │   ├── mapper/                      # MyBatis-Plus Mapper 接口
-    │   ├── entity/                      # 实体类：SysUser / StudyTask / CheckinRecord /
-    │   │                                # AiAnalysisReport / CheckinSession / StudyCategory / AiChatMessage
-    │   └── StudyDashboardApplication.java
-    ├── src/main/resources/
-    │   └── application.yml              # 数据库与豆包接入配置（密钥通过环境变量注入）
-    └── README.md
-后端按 Controller / Service / Mapper / Entity 分层，主要文件包括 AuthController、CheckinController、DashboardController、AiController、TaskController、UserController、CategoryController、AiAnalysisService、DoubaoAiService，以及 SysUser、StudyTask、CheckinRecord、AiAnalysisReport、CheckinSession、StudyCategory、AiChatMessage 等实体。
+前端代码的入口是 src/main.js 和 src/App.vue，App.vue 负责整体布局框架。全局样式放在 src/assets/styles/main.css 中，包含 AI 极光渐变、渐变边框和呼吸灯动画等自定义效果。核心状态统一由 src/stores/studyStore.js 管理，用户信息、打卡任务、统计数据、计时状态、AI 诊断报告、聊天记录和自定义分类都收在这里，页面组件只负责渲染。
+
+布局相关组件放在 src/components/layout 目录下，包括左侧导航栏 SidebarNav.vue（同时承载对话历史列表）、顶部栏 HeaderBar.vue（含实时学习计时指示器）和个人设置弹窗 UserSettingsModal.vue（负责头像、昵称、学习目标、密码和手机号修改）。
+
+仪表盘相关的卡片组件放在 src/components/dashboard 目录下，共五个文件：StatCards.vue 是顶部四个统计卡片，CheckinTimerCard.vue 是今日计时打卡列表（固定高度并内部滚动），AiDiagnosisCard.vue 是 AI 诊断卡片（含打字机效果与更新时间），TrendChartCard.vue 是周趋势图（支持折线/柱状切换、周次切换、单位切换与今日高亮），SubjectPieCard.vue 是科目占比饼图（支持占学习总时长与占全周 168 小时两种口径）。
+
+页面级视图放在 src/views 目录下，LoginView.vue 是登录与注册页，包含密码小眼睛和手机号格式校验；DashboardView.vue 是数据仪表盘，负责组装上述五张卡片；TaskManagerView.vue 是打卡项目管理页，负责项目增删改查、分类管理和目标时长校验；AiCoachView.vue 是 AI 目标规划师页，负责提示图弹窗、对话消息和 200 字输入限制。
+
+后端代码按 Controller、Service、Mapper、Entity 四层组织。Controller 层位于 controller 目录，包括负责注册登录的 AuthController、负责开始结束打卡与进行中会话的 CheckinController、负责仪表盘聚合数据的 DashboardController、负责 AI 诊断与规划对话的 AiController、负责打卡项目增删改查的 TaskController、负责资料密码手机号修改的 UserController 以及负责自定义分类的 CategoryController。Service 层主要是 AiAnalysisService（每日诊断生成、报告组装与异常时长规则）和 DoubaoAiService（火山方舟调用封装）。Mapper 层是 MyBatis-Plus 的 Mapper 接口，Entity 层包括 SysUser、StudyTask、CheckinRecord、AiAnalysisReport、CheckinSession、StudyCategory 和 AiChatMessage 七个实体。数据库连接与豆包接入配置写在 src/main/resources/application.yml 中，密钥通过环境变量注入。
 
 本地运行
 1. 准备数据库
