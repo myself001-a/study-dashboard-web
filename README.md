@@ -27,29 +27,32 @@ AI	火山方舟（豆包大模型 Doubao-Seed-2.1-lite，通过推理接入点�
 目录结构
 以下为前端仓库的主要结构，组件按“布局 / 仪表盘模块 / 页面”三层拆分，改哪个模块就找对应文件：
 
-text
-src/
-├── assets/styles/main.css          # 全局样式：AI 极光渐变、渐变边框、呼吸灯动画
-├── stores/
-│   └── studyStore.js               # 核心状态：用户、任务、统计、计时、AI 报告、聊天记录、分类
-├── components/
-│   ├── layout/
-│   │   ├── SidebarNav.vue          # 左侧导航 + 对话历史
-│   │   ├── HeaderBar.vue           # 顶部栏 + 实时学习指示器
-│   │   └── UserSettingsModal.vue   # 个人设置弹窗（头像/昵称/密码/手机号）
-│   └── dashboard/
-│       ├── StatCards.vue           # 四个统计卡片
-│       ├── CheckinTimerCard.vue    # 今日计时打卡列表
-│       ├── AiDiagnosisCard.vue     # AI 诊断卡片（打字机 + 更新时间）
-│       ├── TrendChartCard.vue      # 周趋势图
-│       └── SubjectPieCard.vue      # 科目占比饼图
-├── views/
-│   ├── LoginView.vue               # 登录 / 注册
-│   ├── DashboardView.vue           # 数据仪表盘（组装上述卡片）
-│   ├── TaskManagerView.vue         # 打卡项目管理
-│   └── AiCoachView.vue             # AI 目标规划师
-├── App.vue
-└── main.js
+study-dashboard-web/
+├── src/
+│   ├── main.js                        # 入口
+│   ├── App.vue                        # 根组件（整体布局框架）
+│   ├── assets/
+│   │   └── styles/
+│   │       └── main.css               # 全局样式：AI 极光渐变、渐变边框、呼吸灯动画
+│   ├── stores/
+│   │   └── studyStore.js              # 核心状态：用户/任务/统计/计时/AI报告/聊天记录/分类
+│   ├── components/
+│   │   ├── layout/
+│   │   │   ├── SidebarNav.vue         # 左侧导航 + 对话历史
+│   │   │   ├── HeaderBar.vue          # 顶部栏 + 实时学习指示器
+│   │   │   └── UserSettingsModal.vue  # 个人设置弹窗（头像/昵称/密码/手机号）
+│   │   └── dashboard/
+│   │       ├── StatCards.vue          # 顶部四个统计卡片
+│   │       ├── CheckinTimerCard.vue   # 今日计时打卡列表（固定高度、内部滚动）
+│   │       ├── AiDiagnosisCard.vue    # AI 诊断卡片（打字机 + 更新时间）
+│   │       ├── TrendChartCard.vue     # 周趋势图（折线/柱状、周次、单位、今日高亮）
+│   │       └── SubjectPieCard.vue     # 科目占比饼图（占学习时长/占全周 168h）
+│   └── views/
+│       ├── LoginView.vue              # 登录 / 注册（密码小眼睛、手机号校验）
+│       ├── DashboardView.vue          # 数据仪表盘（组装上述五张卡片）
+│       ├── TaskManagerView.vue        # 打卡项目管理（增删改查、分类、时长校验）
+│       └── AiCoachView.vue            # AI 目标规划师（提示图弹窗、200 字限制、对话）
+└── README.md
 后端按 Controller / Service / Mapper / Entity 分层，主要文件包括 AuthController、CheckinController、DashboardController、AiController、TaskController、UserController、CategoryController、AiAnalysisService、DoubaoAiService，以及 SysUser、StudyTask、CheckinRecord、AiAnalysisReport、CheckinSession、StudyCategory、AiChatMessage 等实体。
 
 本地运行
