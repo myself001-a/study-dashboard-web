@@ -2,6 +2,7 @@
 一个把“打卡记录”和“大模型分析”接起来的个人学习工具。用户在这里创建学习项目、按开始/结束计时打卡，系统把打卡数据汇总成图表，再交给 AI 生成学习习惯诊断和下一阶段的学习计划建议。
 
 前端仓库：https://github.com/myself001-a/study-dashboard-web
+
 后端仓库：https://github.com/myself001-a/study-dashboard-api
 
 功能概览
